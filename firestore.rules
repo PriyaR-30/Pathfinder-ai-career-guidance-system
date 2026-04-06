@@ -1,0 +1,127 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: userId (uid)
+    // Fields:
+    //   - uid: string (required)
+    //   - displayName: string
+    //   - email: string (required)
+    //   - photoURL: string
+    //   - createdAt: string (ISO 8601)
+    //
+    // Collection: assessments
+    // Document ID: userId (uid)
+    // Fields:
+    //   - userId: string (required)
+    //   - fullName: string
+    //   - skills: list (strings)
+    //   - interests: string
+    //   - favouriteSubjects: string
+    //   - marks11: map (subject: number)
+    //   - marks12: map (subject: number)
+    //   - marksheet11Url: string
+    //   - marksheet12Url: string
+    //   - updatedAt: string (ISO 8601)
+    //
+    // Collection: quizzes
+    // Document ID: userId (uid)
+    // Fields:
+    //   - userId: string (required)
+    //   - answers: list (objects)
+    //   - score: number (required)
+    //   - completedAt: string (ISO 8601)
+    //
+    // Collection: results
+    // Document ID: userId (uid)
+    // Fields:
+    //   - userId: string (required)
+    //   - bestCareer: string
+    //   - alternativeCareers: list (strings)
+    //   - colleges: list (objects)
+    //   - analysis: string
+    //   - generatedAt: string (ISO 8601)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "priyapriyabalamurugan@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid is string &&
+             data.email is string &&
+             data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidAssessment(data) {
+      return data.keys().hasAll(['userId']) &&
+             data.userId is string &&
+             data.skills is list &&
+             data.marks11 is map &&
+             data.marks12 is map;
+    }
+
+    function isValidQuiz(data) {
+      return data.keys().hasAll(['userId', 'score']) &&
+             data.userId is string &&
+             data.score is number &&
+             data.answers is list;
+    }
+
+    function isValidResult(data) {
+      return data.keys().hasAll(['userId']) &&
+             data.userId is string;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+
+    match /assessments/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidAssessment(request.resource.data);
+      allow update: if isOwner(userId) && isValidAssessment(request.resource.data);
+    }
+
+    match /quizzes/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidQuiz(request.resource.data);
+      allow update: if isOwner(userId) && isValidQuiz(request.resource.data);
+    }
+
+    match /results/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidResult(request.resource.data);
+      allow update: if isOwner(userId) && isValidResult(request.resource.data);
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Stores user profile and basic information.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Stores user's skills, interests, and academic marks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "interests": { "type": "string" },
+        "favouriteSubjects": { "type": "string" },
+        "marks11": { "type": "object" },
+        "marks12": { "type": "object" },
+        "marksheet11Url": { "type": "string" },
+        "marksheet12Url": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Stores user's quiz answers and score.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "answers": { "type": "array" },
+        "score": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "score"]
+    },
+    "CareerResult": {
+      "title": "CareerResult",
+      "description": "Stores AI-generated career recommendations.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "bestCareer": { "type": "string" },
+        "alternativeCareers": { "type": "array", "items": { "type": "string" } },
+        "colleges": { "type": "array" },
+        "analysis": { "type": "string" },
+        "generatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile document."
+    },
+    "/assessments/{userId}": {
+      "schema": "Assessment",
+      "description": "User's academic and skill assessment."
+    },
+    "/quizzes/{userId}": {
+      "schema": "Quiz",
+      "description": "User's quiz results."
+    },
+    "/results/{userId}": {
+      "schema": "CareerResult",
+      "description": "AI-generated career guidance results."
+    }
+  }
+}
